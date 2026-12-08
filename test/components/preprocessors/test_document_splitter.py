@@ -677,6 +677,24 @@ class TestSplittingByFunctionOrCharacterRegex:
         assert callable(splitter.splitting_function)
         assert splitter.splitting_function("a.b.c") == ["a", "b", "c"]
 
+    def test_from_dict_does_not_mutate_caller_data(self):
+        """Deserializing the same data twice must work and leave the caller's dict untouched."""
+        from copy import deepcopy
+
+        data = {
+            "type": "haystack.components.preprocessors.document_splitter.DocumentSplitter",
+            "init_parameters": {"split_by": "function", "splitting_function": serialize_callable(custom_split)},
+        }
+        expected = deepcopy(data)
+
+        first = DocumentSplitter.from_dict(data)
+        assert data == expected
+        second = DocumentSplitter.from_dict(data)
+
+        assert callable(first.splitting_function)
+        assert callable(second.splitting_function)
+        assert second.splitting_function("a.b.c") == ["a", "b", "c"]
+
     def test_roundtrip_serialization(self):
         """
         Test the round-trip serialization of the DocumentSplitter class.
