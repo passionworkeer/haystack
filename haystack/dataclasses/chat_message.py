@@ -701,7 +701,7 @@ class ChatMessage:
         if isinstance(tool_call_result.result, str):
             openai_fields["content"] = tool_call_result.result
         # OpenAI Chat Completions API does not support multimodal tool results
-        elif isinstance(tool_call_result.result, list) and all(
+        elif isinstance(tool_call_result.result, Sequence) and all(
             isinstance(haystack_part, TextContent) for haystack_part in tool_call_result.result
         ):
             openai_fields["content"] = [

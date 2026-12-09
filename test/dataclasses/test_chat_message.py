@@ -1063,6 +1063,17 @@ class TestToOpenaiDictFormat:
             "tool_call_id": "123",
         }
 
+    def test_to_openai_dict_format_tool_message_tuple(self):
+        tool_result = (TextContent(text="first result"), TextContent(text="second result"))
+        message = ChatMessage.from_tool(
+            tool_result=tool_result, origin=ToolCall(tool_name="mytool", arguments={}, id="123"), error=False
+        )
+        assert message.to_openai_dict_format() == {
+            "role": "tool",
+            "content": [{"text": "first result", "type": "text"}, {"text": "second result", "type": "text"}],
+            "tool_call_id": "123",
+        }
+
     def test_to_openai_dict_format_tool_message_list_with_unsupported_image(self, base64_image_string):
         tool_result: Sequence[TextContent | ImageContent] = [
             TextContent(text="first result"),
